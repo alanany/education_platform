@@ -37,7 +37,7 @@ const port = process.env.PORT || 3000;
   }
 })();
 
-// routes
+// routes   
 // check current user for all routes and get user for specific routes
 app.get('*', checkUser);
 app.use(authRoutes);

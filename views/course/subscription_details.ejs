@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>تفاصيل الاشتراك</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
+<style>
+  body {
+    font-family: 'Segoe UI', sans-serif;
+    background-color: #f0f2f5;
+    color: #333;
+  }
+
+  .today-card {
+    width: 100%;
+    min-height: 300px;
+    border-radius: 0;
+    padding: 50px 20px;
+    background: linear-gradient(135deg, #4ade80, #16a34a);
+    color: white;
+    text-align: center;
+    box-shadow: 0 5px 30px rgba(0,0,0,0.25);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    margin-bottom: 30px;
+  }
+  .today-card h2 { font-size: 3rem; margin-bottom: 20px; }
+  .today-card p { font-size: 1.5rem; margin-bottom: 20px; }
+  .today-card .time-left { font-size: 1.5rem; font-weight: 700; margin-bottom: 30px; }
+  .today-card a.btn { font-size: 1.5rem; padding: 15px 40px; }
+
+  .schedule-row {
+    display: flex;
+    gap: 15px;
+    overflow-x: auto;
+    padding-bottom: 10px;
+    margin-bottom: 30px;
+  }
+  .schedule-card {
+    min-width: 180px;
+    background: white;
+    padding: 25px;
+    border-radius: 15px;
+    text-align: center;
+    box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+    transition: transform 0.2s;
+  }
+  .schedule-card:hover { transform: translateY(-5px); }
+
+  .details-section {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 25px;
+  }
+  .details-card {
+    background: white;
+    border-radius: 20px;
+    padding: 25px;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.05);
+  }
+  .details-card h3 { border-bottom: 2px solid #16a34a; padding-bottom: 10px; margin-bottom: 15px; }
+
+  .schedule-row::-webkit-scrollbar { height: 6px; }
+  .schedule-row::-webkit-scrollbar-thumb { background: #16a34a; border-radius: 3px; }
+  .schedule-row::-webkit-scrollbar-track { background: #e5e7eb; }
+</style>
+</head>
+<body class="p-4">
+
+<div class="container">
+
+<% 
+  const arabicWeekDays = {
+    0: "الأحد",
+    1: "الاثنين",
+    2: "الثلاثاء",
+    3: "الأربعاء",
+    4: "الخميس",
+    5: "الجمعة",
+    6: "السبت"
+  };
+  const today = arabicWeekDays[new Date().getDay()];
+  const todaySlot = subscription.schedule.find(slot => slot.day === today);
+%>
+
+<!-- اليوم الحالي بعرض كامل -->
+<div class="today-card"
+     style="padding:20px; border-radius:15px; color:white;
+     background: <%= todaySlot 
+        ? 'linear-gradient(135deg, #4ade80, #16a34a)' 
+        : 'linear-gradient(135deg, #facc15, #eab308)' %>">
+
+  <h2 style="margin-bottom:10px;">
+    <%= todaySlot ? todaySlot.day + ' (اليوم)' : 'لا توجد حصص اليوم' %>
+  </h2>
+
+  <% if(todaySlot){ %>
+
+      <p style="font-size:22px;">🕒 الساعة: <%= todaySlot.time %></p>
+
+      <div id="timerBox" style="font-size:20px; margin-top:10px;"></div>
+
+      <%
+        // تقسيم الوقت
+        const [hours, minutes] = todaySlot.time.split(":").map(Number);
+
+        // وقت بداية الحصة
+        const slotStart = new Date();
+        slotStart.setHours(hours, minutes, 0, 0);
+
+        // الوقت الحالي
+        const now = new Date();
+
+        // الفرق بالميللي ثانية
+        const diffMs = slotStart - now;
+
+        // فرق الساعات
+        const diffHours = diffMs / (1000 * 60 * 60);
+      %>
+
+      <% if (diffHours <= 0) {  %>
+            <!-- الحصة بدأت -->
+          <div id="liveClassBox"></div>
+
+<script>
+  const startHour = <%= hours %>;
+  const startMin = <%= minutes %>;
+  const duration = 60; // مدة الحصة = ساعة واحدة
+
+  const startTime = new Date();
+  startTime.setHours(startHour, startMin, 0, 0);
+
+  const endTime = new Date(startTime.getTime() + duration * 60000);
+
+  function renderClassState(){
+    const now = new Date();
+    const box = document.getElementById("liveClassBox");
+
+    // قبل بداية الحصة
+    if(now < startTime){
+      box.innerHTML = `
+        <button class="btn btn-secondary btn-lg w-100 mt-3" disabled>
+          <i class="bi bi-hourglass-split"></i> لم تبدأ الحصة بعد
+        </button>`;
+      return;
+    }
+
+    // داخل مدة الحصة (ساعة واحدة)
+    if(now >= startTime && now <= endTime){
+      box.innerHTML = `
+        <a href="<%= todaySlot.meetingLink %>" 
+           class="btn btn-light btn-lg w-100 mt-3">
+            <i class="bi bi-play-circle"></i> دخول الحصة الآن
+        </a>`;
+      return;
+    }
+
+    // بعد نهاية الحصة
+    if(now > endTime){
+      box.innerHTML = `
+        <button class="btn btn-danger btn-lg w-100 mt-3" disabled>
+          <i class="bi bi-x-circle"></i> الحصة انتهت
+        </button>`;
+      return;
+    }
+  }
+
+  renderClassState();
+  setInterval(renderClassState, 1000);
+</script>
+
+
+            <script>
+              const slotStartTime = new Date();
+              slotStartTime.setHours(<%= hours %>, <%= minutes %>, 0, 0);
+
+              function updateRunningTimer(){
+                const now = new Date();
+                const diff = now - slotStartTime;
+
+                const mins = Math.floor(diff / 1000 / 60);
+                const hrs = Math.floor(mins / 60);
+                const finalMins = mins % 60;
+
+                document.getElementById("timerBox").innerText =
+                  hrs > 0 
+                    ? `🔴  `
+                    : `🔴 الحصة شغالة منذ ${finalMins} دقيقة`;
+              }
+
+              setInterval(updateRunningTimer, 1000);
+              updateRunningTimer();
+            </script>
+
+      <% } else if (diffHours <= 2) { %>
+            <!-- باقي أقل من ساعتين -->
+            <a href="<%= todaySlot.meetingLink %>" 
+               class="btn btn-light btn-lg w-100 mt-3">
+                <i class="bi bi-hourglass-split"></i> انتظار دخول الحصة (قريبًا)
+            </a>
+
+      <% } else { %>
+            <!-- باقي وقت طويل -->
+            <p class="mt-3" style="font-size:18px;">
+              باقي <%= Math.floor(diffHours) %> ساعات على بداية الحصة
+            </p>
+      <% } %>
+
+      <!-- عداد تنازلي قبل بداية الحصة -->
+     <script>
+  // إعداد وقت بداية الحصة من الـ EJS
+  const slotHour = <%= hours %>;
+  const slotMin = <%= minutes %>;
+
+  // وقت بداية الحصة
+  const slotStart = new Date();
+  slotStart.setHours(slotHour, slotMin, 0, 0);
+
+  const timerBox = document.getElementById("timerBox");
+
+  function updateTimer() {
+    const now = new Date();
+    const diff = slotStart - now; // لو بالسالب → الحصة بدأت
+
+    // ====== حالة: الحصة لسه ما بدأت (عداد تنازلي) ======
+    if (diff > 0) {
+      const totalMinutes = Math.floor(diff / 1000 / 60);
+      const hrs = Math.floor(totalMinutes / 60);
+      const mins = totalMinutes % 60;
+
+      timerBox.innerText =
+        hrs > 0
+          ? `⏳ متبقي ${hrs} ساعة و ${mins} دقيقة على بداية الحصة`
+          : `⏳ متبقي ${mins} دقيقة على بداية الحصة`;
+
+      return;
+    }
+
+    // ====== حالة: الحصة بدأت (عداد تصاعدي) ======
+    const startedSince = Math.abs(diff);
+    const totalMinutes = Math.floor(startedSince / 1000 / 60);
+    const hrs = Math.floor(totalMinutes / 60);
+    const mins = totalMinutes % 60;
+
+    timerBox.innerText =
+      hrs > 1
+        ? `🔴`
+        : `🔴 الحصة شغالة منذ ${mins} دقيقة`;
+  }
+
+  // تشغيل العداد كل ثانية
+  setInterval(updateTimer, 1000);
+  updateTimer();
+</script>
+
+
+  <% } else { %>
+      <!-- لا يوجد حصة اليوم -->
+      <p style="font-size:18px;">اليوم: <%= today %></p>
+  <% } %>
+
+</div>
+
+
+<!-- باقي الأيام -->
+<div class="schedule-row mb-5">
+  <% subscription.schedule.forEach(slot => { 
+       if(!todaySlot || slot.day !== today){ %>
+    <div class="schedule-card">
+      <h5 class="fw-bold"><%= slot.day %></h5>
+      <p class="mb-0">الساعة: <%= slot.time %></p>
+    </div>
+  <% } }) %>
+</div>
+
+<!-- تفاصيل الاشتراك والكورس -->
+<div class="details-section">
+  <div class="details-card">
+    <h3>بيانات الكورس</h3>
+    <p><strong>العنوان:</strong> <%= subscription.courseId.title %></p>
+    <p><strong>الوصف:</strong> <%= subscription.courseId.description %></p>
+    <p><strong>الفئة:</strong> <%= subscription.courseId.category %></p>
+    <p><strong>مدة الكورس:</strong> <%= subscription.courseId.duration %> ساعة</p>
+    <p><strong>السعر:</strong> $<%= subscription.courseId.price %></p>
+  </div>
+
+  <div class="details-card">
+    <h3>بيانات المستخدم</h3>
+    <p><strong>الاسم:</strong> <%= subscription.userId?.name || 'غير متوفر' %></p>
+    <p><strong>البريد الإلكتروني:</strong> <%= subscription.userId?.email || 'غير متوفر' %></p>
+  </div>
+
+  <div class="details-card">
+    <h3>تفاصيل الاشتراك</h3>
+    <p><strong>عدد الحصص في الأسبوع:</strong> <%= subscription.sessionsPerWeek %></p>
+    <p><strong>مدة الحصة:</strong> <%= subscription.sessionDuration %> دقيقة</p>
+    <p><strong>طريقة الدفع:</strong> <%= subscription.paymentMethod %></p>
+    <p><strong>حالة الدفع:</strong> <%= subscription.paymentStatus %></p>
+  </div>
+</div>
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+<script>
+  <% if(todaySlot){ %>
+    const slotTime = "<%= todaySlot.time %>"; // "HH:MM"
+    const durationMinutes = <%= subscription.sessionDuration %>; // مدة الحصة بالدقائق
+    const [hours, minutes] = slotTime.split(':').map(Number);
+
+    function updateTimeLeft() {
+      const now = new Date();
+      const slotStart = new Date();
+      slotStart.setHours(hours, minutes, 0, 0);
+
+      const slotEnd = new Date(slotStart.getTime() + durationMinutes * 60000); // نهاية الحصة
+
+      const el = document.getElementById('timeLeft');
+      if(!el) return;
+
+      if(now < slotStart){
+        const diff = slotStart - now;
+        const hrs = Math.floor(diff / 1000 / 60 / 60);
+        const mins = Math.floor((diff / 1000 / 60) % 60);
+        const secs = Math.floor((diff / 1000) % 60);
+        el.innerText = `الوقت المتبقي للبداية: ${hrs}س ${mins}د ${secs}ث`;
+        el.style.color = "#ffffff";
+      } else if(now >= slotStart && now <= slotEnd){
+        el.innerText = "الحصة بدأت الآن!";
+        el.style.color = "#ffeb3b";
+      } else {
+        el.innerText = "الحصة انتهت";
+        el.style.color = "#f87171";
+      }
+    }
+
+    updateTimeLeft();
+    setInterval(updateTimeLeft, 1000);
+  <% } %>
+</script>
+
+</body>
+</html>

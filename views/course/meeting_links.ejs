@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+  <meta charset="UTF-8">
+  <title>إضافة روابط الحصص</title>
+  <link rel="stylesheet" href="/public/css/bootstrap.min.css">
+
+  <style>
+    body { background: #f7f9fc; }
+    .card {
+      border-radius: 16px;
+      padding: 25px;
+      margin-bottom: 20px;
+    }
+    input.form-control {
+      border-radius: 10px;
+    }
+  </style>
+</head>
+
+<body class="container py-5">
+
+  <h2 class="mb-4 fw-bold text-primary">إضافة روابط الميتنج للاشتراك</h2>
+
+  <form action="/course/save_meetings/<%= subscription._id %>" method="POST">
+
+    <% subscription.schedule.forEach((slot, i) => { %>
+      <div class="card shadow-sm">
+        <h5 class="fw-bold mb-3">
+          <%= slot.day %> — <%= slot.time %>
+        </h5>
+
+        <label class="form-label">رابط الميتنج</label>
+        <input 
+          type="text" 
+          required
+          name="meetingLinks[<%= i %>]" 
+          class="form-control"
+          placeholder="أدخل رابط Zoom / Google Meet"
+          value="<%= slot.meetingLink || '' %>"
+        >
+      </div>
+    <% }) %>
+
+    <button class="btn btn-success btn-lg mt-3 w-100">
+      حفظ الروابط
+    </button>
+  </form>
+
+</body>
+</html>

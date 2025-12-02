@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Orders</title>
+
+  <link rel="stylesheet" href="/public/css/bootstrap.min.css">
+  <link rel="stylesheet" href="/public/bootstrap-icons-1.10.5/font/bootstrap-icons.min.css">
+
+  <style>
+    body {
+      background-color: #f7f9fc;
+      font-family: 'Segoe UI', sans-serif;
+    }
+
+    .sidebar {
+      width: 260px;
+      height: 100vh;
+      background: #1f2937;
+      color: white;
+      padding: 25px 20px;
+      position: fixed;
+    }
+
+    .sidebar .nav-link {
+      color: #e5e7eb;
+      margin-bottom: 10px;
+      font-size: 16px;
+    }
+
+    .sidebar .nav-link:hover,
+    .sidebar .nav-link.active {
+      background: #374151;
+      border-radius: 8px;
+      color: white;
+    }
+
+    .main-content {
+      margin-left: 260px;
+      padding: 30px;
+    }
+
+    .page-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .table thead {
+      background: #1f2937;
+      color: white;
+    }
+
+    .table tbody tr:hover {
+      background: #f1f5f9;
+    }
+
+    .order-card {
+      border-radius: 12px;
+      overflow: hidden;
+      transition: .2s ease;
+    }
+
+    .order-card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+    }
+
+    .course-img {
+      height: 160px;
+      object-fit: cover;
+      width: 100%;
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- Sidebar -->
+  <div class="sidebar">
+    <h4 class="text-white mb-4">
+      <i class="bi bi-lightning-charge"></i> Dashboard
+    </h4>
+
+    <ul class="nav nav-pills flex-column">
+      <li>
+        <a href="/" class="nav-link">
+          <i class="bi bi-house"></i> Home
+        </a>
+      </li>
+
+      <li>
+        <a href="../course/courses_home.html" class="nav-link">
+          <i class="bi bi-journal-text"></i> Courses
+        </a>
+      </li>
+
+      <li>
+        <a href="../course/enrolled_courses" class="nav-link">
+          <i class="bi bi-journal-check"></i> Enrolled Courses
+        </a>
+      </li>
+
+      <li>
+        <a href="../course/orders" class="nav-link active">
+          <i class="bi bi-bag-check"></i> Orders
+        </a>
+      </li>
+    </ul>
+
+    <hr class="text-white">
+
+    <div class="mt-auto">
+      <div class="d-flex align-items-center">
+        <img src="/public/img/me.JPG" width="40" class="rounded-circle me-2">
+        <div>
+          <span><%= user ? user.email : "Guest" %></span><br>
+          <a href="/logout" class="text-warning small">Sign out</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Content -->
+  <div class="main-content">
+
+    <div class="page-header mb-4">
+      <h2 class="fw-bold">My Orders</h2>
+    </div>
+
+    <div class="row g-4">
+
+      <% orders.forEach((order) => { %>
+
+        <div class="col-md-4 col-lg-3">
+          <div class="card order-card shadow-sm">
+
+            <img class="course-img" src="/public/img/course.jpeg" alt="course">
+
+            <div class="card-body">
+
+              <h5 class="fw-bold"><%= order.courseId.title %></h5>
+
+              <p class="text-muted" style="font-size: 14px;">
+                Sessions per week: <%= order.sessionsPerWeek %>
+              </p>
+
+              <p class="mb-1"><i class="bi bi-clock"></i> Duration: <%= order.sessionDuration %> minutes</p>
+
+              <p class="fw-bold">
+                Payment: 
+                <% if(order.paymentStatus === "paid"){ %>
+                  <span class="text-success">Paid</span>
+                <% } else { %>
+                  <span class="text-warning">Pending</span>
+                <% } %>
+              </p>
+
+              <p class=" text-muted mb-1">
+                Payment Method: <%= order.paymentMethod %>
+              </p>
+<a href="/course/subscription/<%= order._id %>" 
+   class="btn btn-primary btn-sm w-100">
+   <i class="bi bi-eye"></i> View Details
+</a>
+<hr>
+             <a href="/course/schedule/<%= order._id %>" class="btn btn-primary btn-sm">
+  <i class="bi bi-calendar-week"></i> ضبط المواعيد
+</a>
+<a href="/course/meetings/<%= order._id %>" 
+   class="btn btn-warning btn-sm">
+   إضافة روابط الميتنج
+</a>
+
+
+
+            </div>
+          </div>
+        </div>
+
+      <% }) %>
+
+    </div>
+
+    <% if (orders.length === 0) { %>
+      <div class="alert alert-info mt-4">
+        No orders found.
+      </div>
+    <% } %>
+
+  </div>
+
+  <script src="/public/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

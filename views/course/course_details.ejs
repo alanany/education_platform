@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title><%= course.title %> - Course Details</title>
+
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+
+  <style>
+    body { background: #f8f9fa; }
+    .course-header {
+      background: #1c1d1f;
+      color: white;
+      padding: 50px 0;
+      width: 100%;
+    }
+    .price-box {
+      background: white;
+      border-radius: 12px;
+      padding: 25px;
+      box-shadow: 0 4px 25px rgba(0, 0, 0, 0.2);
+      position: sticky;
+      top: 20px;
+    }
+    .section-box {
+      background: white;
+      border-radius: 8px;
+      padding: 20px;
+      margin-bottom: 15px;
+    }
+  </style>
+
+</head>
+
+<body>
+
+  <!-- HEADER -->
+  <div class="course-header">
+    <div class="container">
+
+      <h1 class="fw-bold"><%= course.title %></h1>
+
+      <p class="lead mt-3">
+        <%= course.description %>
+      </p>
+
+      <p class="mt-2">
+        ⭐⭐⭐⭐⭐ 4.8 (12,441 ratings) — 182,331 students
+      </p>
+
+      <p>
+        Created by <strong><%= course.teacherName %></strong> — Level: <%= course.level %>
+      </p>
+
+    </div>
+  </div>
+
+
+  <!-- MAIN CONTENT -->
+  <div class="container my-5">
+    <div class="row">
+
+      <!-- LEFT SIDE -->
+      <div class="col-lg-8">
+
+        <!-- WHAT YOU WILL LEARN -->
+        <h3>What you'll learn</h3>
+        <div class="section-box">
+          <ul>
+            <li>Master Photoshop tools & interface.</li>
+            <li>Create advanced poster & logo designs.</li>
+            <li>Edit photos like a professional.</li>
+            <li>Build complete design projects from scratch.</li>
+            <li>Work with layers, effects, filters & masks.</li>
+          </ul>
+        </div>
+
+        <!-- COURSE CONTENT -->
+        <h3 class="mt-4">Course Content</h3>
+
+        <div class="section-box">
+          <h5>💡 Introduction (4 lectures)</h5>
+          <ul>
+            <li>Welcome to the course – 05:12</li>
+            <li>Installing Photoshop – 08:41</li>
+            <li>Photoshop interface tour – 10:02</li>
+            <li>Your first project – 12:55</li>
+          </ul>
+        </div>
+
+        <div class="section-box">
+          <h5>🎨 Design Basics (5 lectures)</h5>
+          <ul>
+            <li>Shapes & Colors – 11:21</li>
+            <li>Typography Tactics – 09:14</li>
+            <li>Layer Styles – 14:50</li>
+            <li>Effects & Filters – 18:33</li>
+            <li>Mini Project — Poster – 22:16</li>
+          </ul>
+        </div>
+
+        <div class="section-box">
+          <h5>📸 Photo Editing (6 lectures)</h5>
+          <ul>
+            <li>Professional Retouching – 15:25</li>
+            <li>Color Correction – 10:49</li>
+            <li>Background Removal – 13:12</li>
+            <li>Light & Shadows – 16:57</li>
+          </ul>
+        </div>
+
+        <!-- REVIEWS -->
+        <h3 class="mt-4">Student Reviews</h3>
+        <div class="section-box">
+          <p><strong>Ahmed Gamal ⭐⭐⭐⭐⭐</strong></p>
+          <p>One of the best Photoshop courses ever. Very clear and practical.</p>
+          <hr>
+          <p><strong>Sarah Ali ⭐⭐⭐⭐</strong></p>
+          <p>The explanations are amazing and the projects helped me a lot.</p>
+        </div>
+
+      </div>
+
+
+      <!-- RIGHT SIDE - PRICE BOX -->
+      <div class="col-lg-4">
+        <div class="price-box">
+
+          <img src="https://fakeimg.pl/600x350/?text=<%= course.title %>" class="img-fluid rounded mb-3">
+
+          <h3 class="fw-bold mb-3">$<%= course.price %></h3>
+
+          <form action="/course/schedule_wizard/<%= course.id %>" method="POST">
+            <button class="btn btn-success w-100 btn-lg mb-3">
+              Enroll Now
+            </button>
+          </form>
+
+          <p class="text-muted">30-Day Money-Back Guarantee</p>
+
+          <h5 class="mt-4">This course includes:</h5>
+          <ul>
+            <li><%= course.duration %> hours on-demand video</li>
+            <li>15 downloadable resources</li>
+            <li>Access on mobile and TV</li>
+            <li>Certificate of completion</li>
+          </ul>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+</body>
+</html>

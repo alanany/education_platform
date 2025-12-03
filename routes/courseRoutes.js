@@ -8,7 +8,11 @@ courseRouter.get("/course/subscription/:id",checkUser,courseController.getSubscr
 courseRouter.get('/course/courses_home.html',checkUser,courseController.getAllCourses);
 
 courseRouter.get('/course/meetings/:id',checkUser,courseController.getMeetingLinksPage);
+
 courseRouter.post('/course/save_meetings/:id',checkUser,courseController.saveMeetingLinks);
+courseRouter.get('/course/confirm_payment/:id',checkUser,courseController.paymentPage);
+
+courseRouter.post("/course/confirm_payment/:id",checkUser, courseController.confirmPayment);
 
 courseRouter.get('/course/courses_details/:id',checkUser,courseController.getSingleCourse);
 courseRouter.get("/course/orders.html",checkUser,courseController.getOrders);

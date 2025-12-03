@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>تأكيد الدفع</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+
+  <style>
+    body {
+      background: #f4f6f9;
+      font-family: "Cairo", sans-serif;
+    }
+    .card {
+      border-radius: 18px;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.1);
+    }
+    .header-title {
+      font-size: 26px;
+      font-weight: bold;
+      color: #0d6efd;
+    }
+    .label {
+      font-weight: 600;
+    }
+    .btn-confirm {
+      font-size: 20px;
+      font-weight: bold;
+      padding: 12px;
+      border-radius: 12px;
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="container mt-5">
+
+    <div class="card p-4">
+      <h2 class="header-title text-center mb-4">تأكيد الدفع</h2>
+
+      <form action="/course/confirm_payment/<%= subscription._id %>" method="POST">
+
+        <!-- Subscription Info -->
+        <div class="mb-3">
+          <label class="label mb-1">اسم الطالب:</label>
+          <input type="text" class="form-control" value="<%= subscription.userId.email %>" disabled>
+        </div>
+
+        <div class="mb-3">
+          <label class="label mb-1">اسم الكورس:</label>
+          <input type="text" class="form-control" value="<%= subscription.courseId.title %>" disabled>
+        </div>
+
+        <!-- Select Course Start Date -->
+        <div class="mb-3">
+          <label class="label mb-1">اختر تاريخ بداية الكورس:</label>
+          <input type="date" name="startDate" class="form-control form-control-lg" required>
+        </div>
+
+        <!-- Payment Note -->
+        <div class="alert alert-info text-center" style="font-size: 18px;">
+          الرجاء التأكد من إدخال بداية الكورس قبل تأكيد الدفع
+        </div>
+
+        <!-- Confirm Button -->
+        <button type="submit" class="btn btn-success btn-confirm w-100">
+          <i class="bi bi-check-circle"></i> تأكيد الدفع
+        </button>
+
+      </form>
+    </div>
+
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

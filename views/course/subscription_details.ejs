@@ -270,7 +270,10 @@
        if(!todaySlot || slot.day !== today){ %>
     <div class="schedule-card">
       <h5 class="fw-bold"><%= slot.day %></h5>
+          <%= new Date(slot.date).toLocaleDateString('ar-EG', { year: 'numeric', month: 'long', day: 'numeric' }) %>
+
       <p class="mb-0">الساعة: <%= slot.time %></p>
+      
     </div>
   <% } }) %>
 </div>

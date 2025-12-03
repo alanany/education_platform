@@ -248,9 +248,38 @@ const saveMeetingLinks = async (req, res) => {
   }
 };
 
+const paymentPage = async (req, res) => {
+  
+ const subscription1 = await subscription
+    .findById(req.params.id)
+    .populate('courseId')
+    .populate('userId');
+    console.log("subscription1", subscription1);
+  if (!subscription1) {
+    throw new AppError("Course not found", 404);
+  }
+  res.render("course/confirm_payment", { subscription: subscription1 });
+};
+const confirmPayment = async (req, res) => {
+  try {
+    const subscription1 = await subscription.findById(req.params.id);
+
+    subscription1.paymentStatus = "paid";
+    subscription1.startDate = req.body.startDate;
+    subscription1.notes = req.body.notes;
+
+    await subscription1.save();
+
+  res.redirect('/course/orders.html'); 
+
+  } catch (err) {
+    console.log(err);
+    res.status(500).send("Error confirming payment");
+  }
+};
 
 module.exports = {
-  getAllCourses,
+  getAllCourses,paymentPage,confirmPayment,
   getMeetingLinksPage,
   saveMeetingLinks,
   addCourse,

@@ -13,7 +13,22 @@
 
   <div class="card shadow-sm">
     <div class="card-header bg-primary text-white">
-      <h5 class="m-0">تحديد مواعيد <%= sessionsCount %> حصص أسبوعيًا</h5>
+      <h5 class="m-0">تحديد مواعيد <%= sessionsCount %> حصص شهريا</h5>
+
+      <% if (order.startDate) { 
+          const start = new Date(order.startDate);
+          const end = new Date(order.startDate);
+          end.setMonth(end.getMonth() + 1);
+      %>
+
+      <center class="mt-2">
+        <h4>بداية من:</h4>
+        <%= start.toLocaleDateString('ar-EG', { year: 'numeric', month: 'long', day: 'numeric' }) %>
+        <br>
+        <h4 class="text-warning">⚠ يمكنك تحديد مواعيد لمدة شهر فقط</h4>
+      </center>
+
+      <% } %>
     </div>
 
     <div class="card-body">
@@ -27,21 +42,18 @@
           <div class="border rounded p-3 mb-3 bg-white">
             <h6 class="fw-bold">الحصة رقم <%= i %></h6>
 
-            <label class="form-label">اختر اليوم</label>
-            <select class="form-select day-select" required>
-              <option value="">-- اختر اليوم --</option>
-              <option value="السبت">السبت</option>
-              <option value="الأحد">الأحد</option>
-              <option value="الاثنين">الاثنين</option>
-              <option value="الثلاثاء">الثلاثاء</option>
-              <option value="الأربعاء">الأربعاء</option>
-              <option value="الخميس">الخميس</option>
-              <option value="الجمعة">الجمعة</option>
-            </select>
+                 <label class="form-label mt-2">اختر التاريخ</label>
+<input type="date" class="form-control date-select" required
+  min="<%= new Date(order.startDate).toISOString().split('T')[0] %>"
+  max="<%= (() => { const m=new Date(order.startDate); m.setMonth(m.getMonth()+1); return m.toISOString().split('T')[0]; })() %>">
 
+<h4 class="day-label text-primary fw-bold"></h4>
+<br>
             <label class="form-label mt-2">اختر الوقت</label>
             <input type="time" class="form-control time-select" required>
-          </div>
+
+
+ </div>
 
         <% } %>
 
@@ -57,33 +69,35 @@
 </div>
 
 <script>
-function submitSchedule() {
- const schedule = [];
-  const days = document.querySelectorAll(".day-select");
+  function submitSchedule() {
+  const schedule = [];
+  const dates = document.querySelectorAll(".date-select");
   const times = document.querySelectorAll(".time-select");
-  const expected = <%= sessionsCount %>; // عدد الحصص المطلوبة (مثلاً 4)
+  const expected = <%= sessionsCount %>;
 
-  for (let i = 0; i < days.length; i++) {
-    if (days[i].value === "" || times[i].value === "") {
-      alert("يجب اختيار اليوم والوقت لكل الحصص");
+  for (let i = 0; i < dates.length; i++) {
+
+    if (!dates[i].value || !times[i].value) {
+      alert("يجب اختيار التاريخ والوقت لكل الحصص");
       return;
     }
 
+    const dateValue = new Date(dates[i].value);
+    const dayName = dateValue.toLocaleDateString('ar-EG', { weekday: 'long' });
+
     schedule.push({
-      day: days[i].value,
+      date: dates[i].value,
+      day: dayName,
       time: times[i].value
     });
   }
 
-  // Validation عدد الحصص
   if (schedule.length !== expected) {
-    alert("يجب تحديد " + expected + " مواعيد بالضبط");
+    alert(`يجب تحديد ${expected} مواعيد بالضبط`);
     return;
   }
 
   fetch("/course/save_schedule", {
-      credentials: "include",
-
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({
@@ -91,16 +105,22 @@ function submitSchedule() {
       schedule: schedule
     })
   })
-  
   .then(res => {
-     if (res.ok) {
-    // المتصفح ينقل المستخدم بعد نجاح العملية
-    window.location.href = "/course/orders.html";
-  }
- 
+    if (res.ok) window.location.href = "/course/orders.html";
   })
   .catch(err => console.error(err));
 }
+
+
+// 👇 إظهار اليوم مباشرة عند اختيار التاريخ
+document.querySelectorAll(".date-select").forEach(input => {
+  input.addEventListener("change", function () {
+    if (!this.value) return;
+    const dayName = new Date(this.value).toLocaleDateString('ar-EG', { weekday: 'long' });
+    this.nextElementSibling.innerText = `📅 اليوم: ${dayName}`;
+  });
+});
+
 </script>
 
 </body>

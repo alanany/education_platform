@@ -53,13 +53,13 @@ body { background-color: #f8f9fa; font-family: "Tajawal", sans-serif; }
     <p><strong>الوصف:</strong> <%= course.description %></p>
     <p><strong>المستوى:</strong> <%= course.level %> | <strong>الفئة:</strong> <%= course.category %></p>
 
-    <h5>اختر عدد الحصص في الأسبوع:</h5>
+    <h5>اختر عدد الحصص في الشهر:</h5>
     <select id="sessionsPerWeek" class="form-select mb-4">
       <option value="">اختر عدد الحصص</option>
-      <option value="1">حصّة واحدة</option>
-      <option value="2">حصّتان</option>
-      <option value="3">3 حصص</option>
-      <option value="4">4 حصص</option>
+      <% for( let index = 1; index < 30; index++ ) { %>
+       <option value=<%= index %>> <%= index %> حصة</option>
+      <% } %>
+      
     </select>
 
     <button class="btn btn-primary w-100 btn-custom" onclick="goToStep2()">التالي</button>

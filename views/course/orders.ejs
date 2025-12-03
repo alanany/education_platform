@@ -165,13 +165,24 @@
    <i class="bi bi-eye"></i> View Details
 </a>
 <hr>
-             <a href="/course/schedule/<%= order._id %>" class="btn btn-primary btn-sm">
+         <% if (order.startDate) { %>
+          <a href="/course/schedule/<%= order._id %>" class="btn btn-primary btn-sm">
   <i class="bi bi-calendar-week"></i> ضبط المواعيد
 </a>
-<a href="/course/meetings/<%= order._id %>" 
+<% if (order.schedule.length>0) { %>
+  <a href="/course/meetings/<%= order._id %>" 
    class="btn btn-warning btn-sm">
    إضافة روابط الميتنج
 </a>
+<% } %>     
+         <% } %>   
+         <% if (order.paymentStatus === "pending") { %>
+          <a href="/course/confirm_payment/<%= order._id %>" 
+   class="btn btn-success btn-lg w-100 mt-3 shadow-sm">
+  <i class="bi bi-credit-card"></i> تأكيد الدفع
+</a>
+         <% } %> 
+
 
 
 
